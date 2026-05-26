@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FINOVA — Smart Finance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Floating background orbs -->
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<!-- Toast notifications -->
+<div id="toast-container"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="currentColor" stroke-width="2" fill="none"/>
+        <path d="M14 7L20 10.5V17.5L14 21L8 17.5V10.5L14 7Z" fill="currentColor" opacity="0.4"/>
+        <circle cx="14" cy="14" r="3" fill="currentColor"/>
+      </svg>
+    </div>
+    <span class="logo-text">FINOVA</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#dashboard" class="nav-item active" data-section="dashboard">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="#add-transaction" class="nav-item" data-section="add-transaction">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Add Transaction
+    </a>
+    <a href="#analytics" class="nav-item" data-section="analytics">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Analytics
+    </a>
+    <a href="#budget" class="nav-item" data-section="budget">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+      Budget Planner
+    </a>
+    <a href="#history" class="nav-item" data-section="history">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      History
+    </a>
+    <a href="#goals" class="nav-item" data-section="goals">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Savings Goals
+    </a>
+    <a href="#tips" class="nav-item" data-section="tips">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      Finance Tips
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="theme-toggle-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <div class="toggle-switch" id="theme-toggle">
+        <div class="toggle-thumb"></div>
+      </div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+    </div>
+  </div>
+</aside>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- Main Content -->
+<main class="main-content">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title">
+      <h1 id="page-title">Dashboard</h1>
+      <p id="page-subtitle">Welcome back, your finances at a glance</p>
+    </div>
+    <div class="topbar-actions">
+      <div class="currency-selector">
+        <select id="currency-select">
+          <option value="₹">₹ INR</option>
+          <option value="$">$ USD</option>
+          <option value="€">€ EUR</option>
+          <option value="£">£ GBP</option>
+          <option value="¥">¥ JPY</option>
+        </select>
+      </div>
+      <button class="btn-export" id="btn-export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ DASHBOARD SECTION ============ -->
+  <section class="section active" id="dashboard">
+    <div class="stats-grid">
+      <div class="stat-card balance-card fade-in">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 12h8M12 8v8"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-label">Total Balance</p>
+          <h2 class="stat-value" id="total-balance">₹0</h2>
+          <p class="stat-change" id="balance-change">+0% this month</p>
+        </div>
+        <div class="stat-badge positive" id="balance-badge">LIVE</div>
+      </div>
+
+      <div class="stat-card income-card fade-in" style="animation-delay:.1s">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-label">Total Income</p>
+          <h2 class="stat-value" id="total-income">₹0</h2>
+          <p class="stat-change positive">All time earnings</p>
+        </div>
+      </div>
+
+      <div class="stat-card expense-card fade-in" style="animation-delay:.2s">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-label">Total Expenses</p>
+          <h2 class="stat-value" id="total-expenses">₹0</h2>
+          <p class="stat-change negative">All time spending</p>
+        </div>
+      </div>
+
+      <div class="stat-card savings-card fade-in" style="animation-delay:.3s">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg>
+        </div>
+        <div class="stat-info">
+          <p class="stat-label">Net Savings</p>
+          <h2 class="stat-value" id="total-savings">₹0</h2>
+          <p class="stat-change" id="savings-rate">0% savings rate</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Summary -->
+    <div class="section-title">
+      <h2>This Month</h2>
+      <span class="month-label" id="current-month-label"></span>
+    </div>
+    <div class="monthly-cards">
+      <div class="monthly-card fade-in">
+        <p class="monthly-label">Monthly Income</p>
+        <h3 id="month-income">₹0</h3>
+      </div>
+      <div class="monthly-card fade-in" style="animation-delay:.1s">
+        <p class="monthly-label">Monthly Expenses</p>
+        <h3 id="month-expenses">₹0</h3>
+      </div>
+      <div class="monthly-card fade-in" style="animation-delay:.2s">
+        <p class="monthly-label">Monthly Savings</p>
+        <h3 id="month-savings">₹0</h3>
+      </div>
+      <div class="monthly-card fade-in" style="animation-delay:.3s">
+        <p class="monthly-label">Transactions</p>
+        <h3 id="month-transactions">0</h3>
+      </div>
+    </div>
+
+    <!-- Recent Transactions Preview -->
+    <div class="section-title">
+      <h2>Recent Activity</h2>
+      <button class="btn-link" data-nav="history">View All →</button>
+    </div>
+    <div class="recent-list" id="recent-list">
+      <div class="empty-state">
+        <div class="empty-icon">💳</div>
+        <p>No transactions yet. Add your first one!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADD TRANSACTION SECTION ============ -->
+  <section class="section" id="add-transaction">
+    <div class="form-container fade-in">
+      <div class="form-header">
+        <h2>New Transaction</h2>
+        <p>Record your income or expense</p>
+      </div>
+
+      <div class="type-toggle">
+        <button class="type-btn active" id="btn-income" onclick="setType('income')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+          Income
+        </button>
+        <button class="type-btn" id="btn-expense" onclick="setType('expense')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg>
+          Expense
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="txn-title">Transaction Title</label>
+          <input type="text" id="txn-title" placeholder="e.g. Monthly Salary, Grocery Shopping..." />
+        </div>
+        <div class="form-group">
+          <label for="txn-amount">Amount</label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix" id="currency-prefix">₹</span>
+            <input type="number" id="txn-amount" placeholder="0.00" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="txn-category">Category</label>
+          <select id="txn-category">
+            <option value="">Select category...</option>
+            <optgroup label="Income">
+              <option value="Salary">💼 Salary</option>
+              <option value="Freelancing">💻 Freelancing</option>
+              <option value="Investment">📈 Investment</option>
+              <option value="Business">🏢 Business</option>
+            </optgroup>
+            <optgroup label="Expenses">
+              <option value="Food">🍔 Food</option>
+              <option value="Travel">✈️ Travel</option>
+              <option value="Shopping">🛍️ Shopping</option>
+              <option value="Bills">🧾 Bills</option>
+              <option value="Education">📚 Education</option>
+              <option value="Health">🏥 Health</option>
+              <option value="Entertainment">🎬 Entertainment</option>
+              <option value="Other">📦 Other</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="txn-date">Date</label>
+          <input type="date" id="txn-date" />
+        </div>
+        <div class="form-group full-width">
+          <label for="txn-note">Note (optional)</label>
+          <input type="text" id="txn-note" placeholder="Add a note..." />
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-add-transaction">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Add Transaction
+        <div class="ripple"></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ ANALYTICS SECTION ============ -->
+  <section class="section" id="analytics">
+    <div class="charts-grid">
+      <div class="chart-card fade-in">
+        <div class="chart-header">
+          <h3>Expense Breakdown</h3>
+          <p>By category</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="pie-chart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card fade-in" style="animation-delay:.1s">
+        <div class="chart-header">
+          <h3>Monthly Spending</h3>
+          <p>Last 6 months</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="bar-chart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card wide fade-in" style="animation-delay:.2s">
+        <div class="chart-header">
+          <h3>Savings Growth</h3>
+          <p>Cumulative savings over time</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="line-chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUDGET SECTION ============ -->
+  <section class="section" id="budget">
+    <div class="budget-container">
+      <div class="budget-setup-card fade-in">
+        <h3>Set Monthly Budget</h3>
+        <p>Define spending limits for each category</p>
+
+        <div class="budget-form">
+          <div class="form-group">
+            <label>Total Monthly Budget</label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix" id="budget-currency-prefix">₹</span>
+              <input type="number" id="total-budget-input" placeholder="Enter total budget..." min="0" />
+            </div>
+          </div>
+          <button class="btn-primary small" onclick="setTotalBudget()">Set Budget</button>
+        </div>
+
+        <div class="category-budgets" id="category-budgets">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+
+      <div class="budget-overview fade-in" style="animation-delay:.1s">
+        <h3>Budget Overview</h3>
+        <div class="overall-budget">
+          <div class="budget-stats-row">
+            <div>
+              <p class="budget-stat-label">Total Budget</p>
+              <p class="budget-stat-value" id="budget-total-display">₹0</p>
+            </div>
+            <div>
+              <p class="budget-stat-label">Spent</p>
+              <p class="budget-stat-value danger" id="budget-spent-display">₹0</p>
+            </div>
+            <div>
+              <p class="budget-stat-label">Remaining</p>
+              <p class="budget-stat-value success" id="budget-remaining-display">₹0</p>
+            </div>
+          </div>
+          <div class="budget-bar-wrap">
+            <div class="budget-bar" id="budget-bar">
+              <div class="budget-bar-fill" id="budget-bar-fill"></div>
+            </div>
+            <p class="budget-bar-label" id="budget-bar-label">0% used</p>
+          </div>
+        </div>
+
+        <div class="category-budget-list" id="category-budget-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY SECTION ============ -->
+  <section class="section" id="history">
+    <div class="history-controls fade-in">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Search transactions..." />
+      </div>
+      <div class="filter-buttons">
+        <button class="filter-btn active" onclick="filterTransactions('all')">All</button>
+        <button class="filter-btn" onclick="filterTransactions('income')">Income</button>
+        <button class="filter-btn" onclick="filterTransactions('expense')">Expense</button>
+      </div>
+      <select class="filter-select" id="category-filter" onchange="filterByCategory()">
+        <option value="all">All Categories</option>
+        <option value="Salary">Salary</option>
+        <option value="Freelancing">Freelancing</option>
+        <option value="Investment">Investment</option>
+        <option value="Food">Food</option>
+        <option value="Travel">Travel</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Bills">Bills</option>
+        <option value="Education">Education</option>
+        <option value="Health">Health</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="transactions-list" id="transactions-list">
+      <div class="empty-state">
+        <div class="empty-icon">📂</div>
+        <p>No transactions found.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GOALS SECTION ============ -->
+  <section class="section" id="goals">
+    <div class="goals-container">
+      <div class="goal-add-card fade-in">
+        <h3>Create Savings Goal</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Goal Name</label>
+            <input type="text" id="goal-name" placeholder="e.g. Emergency Fund, New Laptop..." />
+          </div>
+          <div class="form-group">
+            <label>Target Amount</label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">₹</span>
+              <input type="number" id="goal-target" placeholder="Target amount..." min="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Current Saved</label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">₹</span>
+              <input type="number" id="goal-current" placeholder="Currently saved..." min="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Target Date</label>
+            <input type="date" id="goal-date" />
+          </div>
+        </div>
+        <button class="btn-primary small" onclick="addGoal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Add Goal
+        </button>
+      </div>
+
+      <div class="goals-list" id="goals-list">
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <p>Set your first savings goal!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TIPS SECTION ============ -->
+  <section class="section" id="tips">
+    <div class="tips-grid" id="tips-grid">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+</main>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Transaction</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="edit-title" />
+      </div>
+      <div class="form-group">
+        <label>Amount</label>
+        <div class="amount-input-wrap">
+          <span class="currency-prefix" id="edit-currency-prefix">₹</span>
+          <input type="number" id="edit-amount" min="0" step="0.01" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="edit-category">
+          <option value="Salary">Salary</option>
+          <option value="Freelancing">Freelancing</option>
+          <option value="Investment">Investment</option>
+          <option value="Food">Food</option>
+          <option value="Travel">Travel</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Bills">Bills</option>
+          <option value="Education">Education</option>
+          <option value="Health">Health</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="edit-date" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary small" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="charts/chart-config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
